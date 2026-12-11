@@ -10,6 +10,9 @@
         "magento/module-customer": "^103.0.8",
         "php": ">=8.2 <8.6"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
     "license": "OSL-3.0",
     "autoload": {
         "files": [
