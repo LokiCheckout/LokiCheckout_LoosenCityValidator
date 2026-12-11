@@ -7,7 +7,7 @@ use Magento\Customer\Model\Validator\City as OriginalCityValidator;
 class CityValidator extends OriginalCityValidator
 {
     public function __construct(
-        private string $regex = '/^[\p{L}0-9\-\ \']+$/u',
+        private string $regex = '/^[\p{L}\p{M}\d \-\'’.,&()\/]+$/u',
         private int $maximumLength = 100,
     ) {
     }
@@ -17,7 +17,10 @@ class CityValidator extends OriginalCityValidator
         if (!$this->isValidCity((string)$customer->getCity())) {
             parent::_addMessages([
                 [
-                    'city' => "Invalid City. Please use A-Z, a-z, 0-9, -, ', spaces",
+                    'city' => (string)__(
+                        'Invalid City. Please use letters, numbers, spaces and the following characters: %1',
+                        "- ' ’ . , & ( ) /"
+                    ),
                 ],
             ]);
         }
@@ -27,18 +30,14 @@ class CityValidator extends OriginalCityValidator
 
     private function isValidCity(string $cityValue): bool
     {
-        if (strlen($cityValue) < 1) {
+        if ($cityValue === '') {
             return true;
         }
 
-        if (strlen($cityValue) > $this->maximumLength) {
+        if (mb_strlen($cityValue, 'UTF-8') > $this->maximumLength) {
             return false;
         }
 
-        if (preg_match($this->regex, $cityValue, $matches)) {
-            return $matches[0] === $cityValue;
-        }
-
-        return true;
+        return preg_match($this->regex, $cityValue) === 1;
     }
 }
